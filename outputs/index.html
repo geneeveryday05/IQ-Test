@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IQ診断 | 20問・20分の認知タイプ診断</title>
+  <meta name="description" content="数列・論理・言語・空間認識から思考タイプを診断する、スマホ向けIQ風エンタメ診断。">
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #607087;
+      --line: #d8e0ea;
+      --paper: #f7f9fc;
+      --panel: #ffffff;
+      --cyan: #00a8c8;
+      --green: #1ca672;
+      --coral: #ff6f61;
+      --yellow: #f3b63f;
+      --navy: #24324a;
+      --shadow: 0 18px 48px rgba(26, 39, 62, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.65;
+      letter-spacing: 0;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+
+    .app-shell { min-height: 100vh; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(16px, 4vw, 42px);
+      background: rgba(255,255,255,.88);
+      border-bottom: 1px solid rgba(216,224,234,.85);
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 34% 32%, #fff 0 12%, transparent 13%),
+        linear-gradient(135deg, var(--cyan), var(--green) 52%, var(--yellow));
+      box-shadow: inset 0 -8px 18px rgba(0,0,0,.14);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .nav button {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      border-radius: 8px;
+    }
+    .nav button:hover, .nav button.active {
+      background: #edf4f7;
+      color: var(--ink);
+    }
+
+    main { overflow: hidden; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      position: relative;
+      min-height: calc(100vh - 59px);
+      display: grid;
+      align-items: center;
+      padding: 44px 0 96px;
+      background: #eef7fb;
+      isolation: isolate;
+    }
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 28%;
+      background: linear-gradient(transparent, var(--paper));
+      z-index: -1;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(320px, .72fr);
+      align-items: center;
+      gap: clamp(28px, 6vw, 72px);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid rgba(0,168,200,.25);
+      background: rgba(255,255,255,.72);
+      border-radius: 999px;
+      color: #0b7388;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    h1 {
+      margin: 18px 0 16px;
+      font-size: clamp(42px, 7vw, 86px);
+      line-height: 1.02;
+      letter-spacing: 0;
+      color: #172033;
+    }
+    .lead {
+      max-width: 680px;
+      margin: 0 0 26px;
+      color: #475970;
+      font-size: clamp(16px, 2.3vw, 20px);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary {
+      color: #fff;
+      background: var(--coral);
+      box-shadow: 0 12px 28px rgba(255,111,97,.28);
+    }
+    .btn.secondary {
+      background: #fff;
+      border-color: var(--line);
+      color: var(--navy);
+    }
+    .btn.ghost {
+      min-height: 40px;
+      background: transparent;
+      border-color: var(--line);
+      color: var(--muted);
+    }
+    .hero-panel {
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(216,224,234,.9);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .meter-preview {
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background:
+        conic-gradient(from -60deg, var(--cyan), var(--green), var(--yellow), var(--coral), var(--cyan));
+      position: relative;
+      overflow: hidden;
+    }
+    .meter-preview::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.92);
+    }
+    .meter-core {
+      position: relative;
+      text-align: center;
+      color: var(--navy);
+    }
+    .meter-core strong {
+      display: block;
+      font-size: clamp(48px, 8vw, 72px);
+      line-height: 1;
+    }
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .quick-stats div {
+      min-height: 74px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .quick-stats b { display: block; font-size: 18px; }
+    .quick-stats span { color: var(--muted); font-size: 12px; }
+
+    section.band {
+      padding: 56px 0;
+    }
+    .section-title {
+      margin: 0 0 20px;
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.16;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .feature {
+      min-height: 180px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    .feature i {
+      display: block;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      background: var(--accent);
+    }
+    .feature h3 { margin: 0 0 8px; font-size: 18px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+    .notice {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid #e5d28d;
+      border-radius: 8px;
+      background: #fff8dc;
+      color: #6e5713;
+      font-size: 14px;
+    }
+
+    .test-layout {
+      min-height: calc(100vh - 59px);
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      background: #fff;
+    }
+    .test-side {
+      padding: 24px;
+      border-right: 1px solid var(--line);
+      background: #f3f7fa;
+    }
+    .timer {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border: 10px solid #e2eef4;
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      background: #fff;
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+    .progress-label {
+      margin: 18px 0 8px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #dfe8ee;
+    }
+    .progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width .25s ease;
+    }
+    .category-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .category-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .test-main {
+      display: grid;
+      align-content: center;
+      padding: clamp(20px, 5vw, 64px);
+    }
+    .question-box {
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .question-title {
+      margin: 0 0 24px;
+      font-size: clamp(24px, 5vw, 38px);
+      line-height: 1.28;
+    }
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+    .answer {
+      width: 100%;
+      min-height: 58px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      font-weight: 750;
+    }
+    .answer:hover, .answer.selected {
+      border-color: var(--cyan);
+      background: #eefbff;
+    }
+    .test-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .result-head {
+      padding: 48px 0 28px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .score-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) 1fr;
+      gap: 30px;
+      align-items: center;
+    }
+    .score-dial {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: conic-gradient(var(--green) var(--score-deg), #e7eef4 0);
+      padding: 18px;
+    }
+    .score-dial-inner {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #fff;
+      text-align: center;
+    }
+    .score-dial strong {
+      display: block;
+      font-size: clamp(54px, 9vw, 84px);
+      line-height: 1;
+    }
+    .type-badge {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #e8f7f1;
+      color: #0f7a52;
+      font-weight: 850;
+    }
+    .result-copy { color: var(--muted); font-size: 17px; }
+    .payment-page {
+      min-height: calc(100vh - 59px);
+      display: grid;
+      align-items: center;
+      padding: 48px 0 72px;
+      background: #fff;
+    }
+    .payment-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(320px, .78fr);
+      gap: clamp(22px, 5vw, 56px);
+      align-items: center;
+    }
+    .completion-panel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f7fafc;
+    }
+    .completion-visual {
+      display: grid;
+      place-items: center;
+      min-height: 280px;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(0,168,200,.12), rgba(28,166,114,.12)),
+        #fff;
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+    .completion-visual strong {
+      display: block;
+      font-size: clamp(44px, 9vw, 84px);
+      line-height: 1;
+      color: var(--navy);
+    }
+    .completion-visual span {
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .payment-box {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .payment-box h1 {
+      margin-top: 10px;
+      font-size: clamp(34px, 5vw, 56px);
+    }
+    .payment-methods {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .payment-method {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      text-align: left;
+      font-weight: 850;
+      color: var(--navy);
+    }
+    .payment-method.selected,
+    .payment-method:hover {
+      border-color: var(--cyan);
+      background: #effbff;
+    }
+    .payment-method small {
+      display: block;
+      color: var(--muted);
+      font-weight: 650;
+    }
+    .method-mark {
+      min-width: 68px;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #edf2f7;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .price-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin: 18px 0;
+      font-weight: 850;
+    }
+    .price-line strong {
+      color: var(--coral);
+      font-size: 32px;
+      line-height: 1;
+    }
+    .locked-band {
+      padding: 34px 0 70px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .report-card {
+      min-height: 160px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .report-card.locked::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(5px);
+    }
+    .bars { display: grid; gap: 12px; margin-top: 10px; }
+    .bar label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .bar span {
+      display: block;
+      height: 10px;
+      border-radius: 999px;
+      background: #e7eef4;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      width: var(--w);
+      height: 100%;
+      background: var(--c);
+    }
+    .pay-panel {
+      margin: 18px 0 0;
+      padding: 22px;
+      border: 1px solid #f0c5be;
+      border-radius: 8px;
+      background: #fff4f2;
+    }
+    .pay-price {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 900;
+      color: var(--coral);
+      font-size: 34px;
+    }
+    .fine {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .share-box {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px dashed #b9c7d4;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .legal-page {
+      padding: 44px 0 80px;
+      background: #fff;
+    }
+    .legal-doc {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .legal-doc h1 { font-size: clamp(32px, 5vw, 52px); }
+    .legal-doc h2 { margin-top: 28px; font-size: 20px; }
+    .legal-doc p, .legal-doc li { color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .nav { display: none; }
+      .hero { min-height: auto; padding: 34px 0 74px; }
+      .hero-grid, .score-row, .report-grid, .payment-layout { grid-template-columns: 1fr; }
+      .hero-panel { order: -1; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .test-layout { grid-template-columns: 1fr; }
+      .test-side {
+        display: grid;
+        grid-template-columns: 86px 1fr;
+        gap: 16px;
+        align-items: center;
+        padding: 14px 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .timer {
+        border-width: 6px;
+        font-size: 20px;
+      }
+      .category-list { display: none; }
+      .progress-label { margin: 0 0 6px; }
+      .test-main { align-content: start; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 24px, 1120px); }
+      .quick-stats, .feature-grid { grid-template-columns: 1fr; }
+      .actions, .test-controls { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .question-meta { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" data-route="home" aria-label="トップへ戻る">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>IQ診断</span>
+      </button>
+      <nav class="nav" aria-label="サイト内ナビゲーション">
+        <button data-route="home" class="active">トップ</button>
+        <button data-route="test">テスト</button>
+        <button data-route="privacy">プライバシー</button>
+        <button data-route="commerce">特商法</button>
+      </nav>
+    </header>
+
+    <main>
+      <article id="home" class="view active">
+        <section class="hero">
+          <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+          <div class="wrap hero-grid">
+            <div>
+              <span class="eyebrow">20問 / 20分 / スマホで完結</span>
+              <h1>IQ診断</h1>
+              <p class="lead">数列・論理・言語・空間認識の4カテゴリから、あなたの思考タイプと得意な考え方を可視化するIQ風の簡易診断です。</p>
+              <div class="actions">
+                <button class="btn primary" id="startBtn">テストを開始する</button>
+                <button class="btn secondary" data-route="privacy">診断の注意事項</button>
+              </div>
+            </div>
+            <aside class="hero-panel" aria-label="診断イメージ">
+              <div class="meter-preview">
+                <div class="meter-core">
+                  <span>IQ診断スコア</span>
+                  <strong>??</strong>
+                  <small>結果は支払い後に表示</small>
+                </div>
+              </div>
+              <div class="quick-stats">
+                <div><b>4</b><span>認知カテゴリ</span></div>
+                <div><b>分析</b><span>詳細レポート</span></div>
+                <div><b>SNS</b><span>共有しやすい結果</span></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="band">
+          <div class="wrap">
+            <h2 class="section-title">正式なIQではなく、思考のクセを楽しく見る。</h2>
+            <div class="feature-grid">
+              <div class="feature" style="--accent:#00a8c8"><i></i><h3>数列推理</h3><p>規則性を見つける速さ、抽象化のしやすさをチェック。</p></div>
+              <div class="feature" style="--accent:#1ca672"><i></i><h3>論理推理</h3><p>条件を整理して、矛盾なく結論に進めるかを見る。</p></div>
+              <div class="feature" style="--accent:#ff6f61"><i></i><h3>言語理解</h3><p>意味の近さ、関係性、文章の読み取り方を診断。</p></div>
+              <div class="feature" style="--accent:#f3b63f"><i></i><h3>空間認識</h3><p>図形や向きの変化を頭の中で扱う力を試す。</p></div>
+            </div>
+            <p class="notice">このサイトはエンタメ向けの簡易診断です。正式な知能検査・医療検査・心理検査ではありません。</p>
+          </div>
+        </section>
+      </article>
+
+      <article id="test" class="view">
+        <div class="test-layout">
+          <aside class="test-side">
+            <div class="timer" id="timer">20:00</div>
+            <div>
+              <div class="progress-label"><span id="progressText">1 / 20</span></div>
+              <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+              <div class="category-list">
+                <div class="category-pill"><span>数列</span><b id="count-sequence">0</b></div>
+                <div class="category-pill"><span>論理</span><b id="count-logic">0</b></div>
+                <div class="category-pill"><span>言語</span><b id="count-verbal">0</b></div>
+                <div class="category-pill"><span>空間</span><b id="count-spatial">0</b></div>
+              </div>
+            </div>
+          </aside>
+          <section class="test-main">
+            <div class="question-box">
+              <div class="question-meta">
+                <span id="questionCategory">数列推理</span>
+                <span id="questionNo">Question 1</span>
+              </div>
+              <h2 class="question-title" id="questionTitle"></h2>
+              <div class="answers" id="answers"></div>
+              <div class="test-controls">
+                <button class="btn ghost" id="prevBtn">戻る</button>
+                <button class="btn primary" id="nextBtn">次へ</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <article id="payment" class="view">
+        <section class="payment-page">
+          <div class="wrap payment-layout">
+            <aside class="completion-panel" aria-label="テスト完了">
+              <div class="completion-visual">
+                <div>
+                  <span>テスト完了</span>
+                  <strong>20/20</strong>
+                  <span>回答データの分析が完了しました</span>
+                </div>
+              </div>
+              <p class="fine">この画面ではスコア・思考タイプ・正解数は表示しません。支払い完了後に結果ページで確認できます。</p>
+            </aside>
+            <div class="payment-box">
+              <span class="eyebrow">結果レポートを表示</span>
+              <h1>支払い方法を選択</h1>
+              <p class="lead">IQ診断スコア、思考タイプ、カテゴリ別スコア、全20問の解説をまとめて表示します。</p>
+              <div class="price-line">
+                <span>詳細レポート</span>
+                <strong>249円</strong>
+              </div>
+              <div class="payment-methods" role="radiogroup" aria-label="支払い方法">
+                <button class="payment-method selected" type="button" data-method="card">
+                  <span>クレジットカード / デビットカード<small>Visa・Mastercard・JCB・Amexなど</small></span>
+                  <span class="method-mark">CARD</span>
+                </button>
+                <button class="payment-method" type="button" data-method="wallet">
+                  <span>Apple Pay / Google Pay<small>スマホなら最短で支払い完了</small></span>
+                  <span class="method-mark">WALLET</span>
+                </button>
+                <button class="payment-method" type="button" data-method="paypay">
+                  <span>PayPay<small>本番ではStripe側の対応状況に合わせて表示</small></span>
+                  <span class="method-mark">PayPay</span>
+                </button>
+              </div>
+              <div class="actions">
+                <button class="btn primary" id="payCompleteBtn">249円を支払って結果を見る</button>
+                <button class="btn ghost" id="backToTestBtn">回答を見直す</button>
+              </div>
+              <p class="fine">MVPでは決済完了後の遷移をデモ表示しています。本番ではStripe Checkoutで支払い方法を選択し、完了後に結果ページへ戻します。</p>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <article id="result" class="view">
+        <section class="result-head">
+          <div class="wrap score-row">
+            <div class="score-dial" id="scoreDial" style="--score-deg:0deg">
+              <div class="score-dial-inner">
+                <div><span>IQ診断スコア</span><strong id="scoreValue">--</strong></div>
+              </div>
+            </div>
+            <div>
+              <span class="type-badge" id="typeBadge">分析中</span>
+              <h1 id="resultTitle">診断結果</h1>
+              <p class="result-copy" id="resultComment"></p>
+              <div class="actions">
+                <button class="btn secondary" id="shareBtn">結果文をコピー</button>
+                <button class="btn ghost" id="retryBtn">もう一度受ける</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="locked-band">
+          <div class="wrap">
+            <h2 class="section-title">詳細レポート</h2>
+            <div class="report-grid">
+              <div class="report-card" id="categoryReport">
+                <h3>カテゴリ別スコア</h3>
+                <div class="bars" id="bars"></div>
+              </div>
+              <div class="report-card" id="adviceReport">
+                <h3>あなたの強みと伸ばし方</h3>
+                <p id="adviceText"></p>
+              </div>
+              <div class="report-card locked" id="jobsReport">
+                <h3>向いている仕事・役割</h3>
+                <p>問題整理、仮説検証、言語化、空間把握などから相性のよい役割を表示します。</p>
+              </div>
+              <div class="report-card locked" id="answerReport">
+                <h3>全20問の解説</h3>
+                <p>各問題の正解、考え方、つまずきやすいポイントを一覧で確認できます。</p>
+              </div>
+            </div>
+            <div class="pay-panel" id="payPanel">
+              <div class="pay-price"><span>249円</span><small>税込想定</small></div>
+              <p>詳細レポートを解放すると、仕事・学習タイプの分析と全問解説まで見られます。</p>
+              <div class="actions">
+                <button class="btn primary" id="unlockBtn">249円で詳細を見る</button>
+                <button class="btn secondary" id="stripeInfoBtn">Stripe Checkout想定</button>
+              </div>
+              <p class="fine">本MVPでは決済完了後の状態を疑似的に再現しています。本番ではStripe Checkoutの決済完了Webhookで結果を解放します。</p>
+            </div>
+            <div class="share-box">
+              <strong>SNS共有用</strong>
+              <p id="shareText"></p>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <article id="privacy" class="view legal-page">
+        <div class="wrap legal-doc">
+          <h1>プライバシーポリシー</h1>
+          <p>本サービスは、回答内容、診断結果、決済確認に必要な情報を、診断結果の表示およびサービス改善のために利用します。</p>
+          <h2>取得する情報</h2>
+          <p>回答データ、結果ページの識別子、アクセス解析情報、決済事業者から通知される決済完了情報を取得する場合があります。</p>
+          <h2>注意事項</h2>
+          <p>本サービスは正式な知能検査・医療検査・心理検査ではありません。診断結果は娯楽および自己理解のきっかけとしてご利用ください。</p>
+        </div>
+      </article>
+
+      <article id="commerce" class="view legal-page">
+        <div class="wrap legal-doc">
+          <h1>特定商取引法に基づく表記</h1>
+          <h2>販売価格</h2>
+          <p>詳細レポート 249円</p>
+          <h2>支払い方法</h2>
+          <p>クレジットカード、Apple Pay、Google Pay、PayPayなど、決済代行サービスが提供する方法。</p>
+          <h2>商品提供時期</h2>
+          <p>決済完了後、画面上で詳細レポートを表示します。</p>
+          <h2>返金について</h2>
+          <p>デジタルコンテンツの性質上、購入後の返金は原則として受け付けません。事業者名、住所、連絡先は本番公開前に正式な内容へ差し替えてください。</p>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const questions = [
+      { cat:"sequence", label:"数列推理", q:"4, 9, 19, 39, 79, ? に入る数字は？", a:["119","139","159","169"], correct:2 },
+      { cat:"logic", label:"論理推理", q:"A・B・Cの3人がいる。AはBより背が高く、CはAより低いがBより高い。正しい順番は？", a:["A > C > B","C > A > B","A > B > C","B > C > A"], correct:0 },
+      { cat:"verbal", label:"言語理解", q:"「編集 : 文章」と同じ関係に最も近いものは？", a:["設計 : 建物","読書 : 机","時計 : 時間","料理 : 空腹"], correct:0 },
+      { cat:"spatial", label:"空間認識", q:"上向きの矢印を時計回りに90度回し、さらに反時計回りに180度回すと、矢印はどちらを向く？", a:["上","右","下","左"], correct:3 },
+      { cat:"sequence", label:"数列推理", q:"2, 6, 12, 20, 30, ? に入る数字は？", a:["40","42","44","48"], correct:1 },
+      { cat:"logic", label:"論理推理", q:"すべてのレムはノアである。一部のノアはカルである。必ず正しいものは？", a:["すべてのレムはカルである","一部のカルはレムである","すべてのレムはノアである","カルでないノアはいない"], correct:2 },
+      { cat:"verbal", label:"言語理解", q:"「仮説」に最も近い意味は？", a:["証明済みの結論","検証前の見立て","偶然の結果","感情的な主張"], correct:1 },
+      { cat:"spatial", label:"空間認識", q:"立方体を1回切って完全に2つに分けると、切り口としてあり得ない形は？", a:["三角形","四角形","六角形","円"], correct:3 },
+      { cat:"sequence", label:"数列推理", q:"1, 4, 9, 16, 25, ? に入る数字は？", a:["30","35","36","49"], correct:2 },
+      { cat:"logic", label:"論理推理", q:"会議は13:20開始。準備に25分、移動に18分かかる。5分前に着くには遅くとも何時に出る？", a:["12:27","12:32","12:37","12:42"], correct:1 },
+      { cat:"verbal", label:"言語理解", q:"「観察 : 発見」と最も近い関係は？", a:["練習 : 上達","地図 : 道路","質問 : 疑問","静寂 : 音"], correct:0 },
+      { cat:"spatial", label:"空間認識", q:"紙を縦半分、横半分の順に折り、角を1つ切り落として広げると、切り欠きはいくつできる？", a:["1つ","2つ","4つ","8つ"], correct:2 },
+      { cat:"sequence", label:"数列推理", q:"7, 10, 16, 28, 52, ? に入る数字は？", a:["76","88","96","100"], correct:3 },
+      { cat:"logic", label:"論理推理", q:"3つの箱のうち1つだけに景品がある。赤の箱「景品はここではない」青の箱「景品は赤にある」緑の箱「青の発言は嘘」。発言が1つだけ真なら景品は？", a:["赤","青","緑","判断できない"], correct:1 },
+      { cat:"verbal", label:"言語理解", q:"次のうち「抽象」の反対に最も近いものは？", a:["具体","複雑","理論","曖昧"], correct:0 },
+      { cat:"spatial", label:"空間認識", q:"3×3のマスで中央だけを除いた8マスを黒く塗る。図形を180度回転すると見た目は？", a:["変わらない","上下だけ反転する","左右だけ反転する","中央が黒くなる"], correct:0 },
+      { cat:"sequence", label:"数列推理", q:"81, 27, 9, 3, ? に入る数字は？", a:["0","1","1.5","2"], correct:1 },
+      { cat:"logic", label:"論理推理", q:"「PならばQ」が正しいとき、必ず正しいと言えるものは？", a:["QならばP","PでなければQでない","QでなければPでない","PとQは同じ意味"], correct:2 },
+      { cat:"verbal", label:"言語理解", q:"「推敲」に最も近い行為は？", a:["文章を読み直して整える","情報を初めて集める","相手を説得する","図形を回転させる"], correct:0 },
+      { cat:"spatial", label:"空間認識", q:"時計の短針が2、長針が12を指す。鏡に映すと短針はおよそどちらを指す？", a:["10","2","4","8"], correct:0 }
+    ];
+
+    const state = {
+      route: "home",
+      current: 0,
+      answers: Array(questions.length).fill(null),
+      startedAt: null,
+      remaining: 20 * 60,
+      interval: null,
+      unlocked: false,
+      selectedMethod: "card",
+      resultId: null,
+      lastResult: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const views = [...document.querySelectorAll(".view")];
+    const navButtons = [...document.querySelectorAll("[data-route]")];
+
+    function route(name) {
+      state.route = name;
+      views.forEach(v => v.classList.toggle("active", v.id === name));
+      navButtons.forEach(b => b.classList.toggle("active", b.dataset.route === name));
+      if (name !== "test") stopTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTest() {
+      state.current = 0;
+      state.answers = Array(questions.length).fill(null);
+      state.remaining = 20 * 60;
+      state.startedAt = Date.now();
+      state.unlocked = false;
+      state.selectedMethod = "card";
+      state.resultId = null;
+      route("test");
+      renderQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.interval = setInterval(() => {
+        state.remaining -= 1;
+        renderTimer();
+        if (state.remaining <= 0) finishTest();
+      }, 1000);
+      renderTimer();
+    }
+
+    function stopTimer() {
+      if (state.interval) clearInterval(state.interval);
+      state.interval = null;
+    }
+
+    function renderTimer() {
+      const m = Math.max(0, Math.floor(state.remaining / 60));
+      const s = Math.max(0, state.remaining % 60);
+      $("timer").textContent = `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    }
+
+    function renderQuestion() {
+      const item = questions[state.current];
+      $("questionCategory").textContent = item.label;
+      $("questionNo").textContent = `Question ${state.current + 1}`;
+      $("questionTitle").textContent = item.q;
+      $("progressText").textContent = `${state.current + 1} / ${questions.length}`;
+      $("progressBar").style.width = `${((state.current + 1) / questions.length) * 100}%`;
+      $("prevBtn").disabled = state.current === 0;
+      $("nextBtn").textContent = state.current === questions.length - 1 ? "結果を見る" : "次へ";
+
+      const answers = $("answers");
+      answers.innerHTML = "";
+      item.a.forEach((text, index) => {
+        const btn = document.createElement("button");
+        btn.className = "answer" + (state.answers[state.current] === index ? " selected" : "");
+        btn.type = "button";
+        btn.textContent = text;
+        btn.addEventListener("click", () => {
+          state.answers[state.current] = index;
+          renderQuestion();
+        });
+        answers.appendChild(btn);
+      });
+      renderCounts();
+    }
+
+    function renderCounts() {
+      const cats = { sequence:0, logic:0, verbal:0, spatial:0 };
+      state.answers.forEach((answer, index) => {
+        if (answer !== null) cats[questions[index].cat] += 1;
+      });
+      Object.entries(cats).forEach(([key, value]) => {
+        const el = $(`count-${key}`);
+        if (el) el.textContent = `${value}/5`;
+      });
+    }
+
+    function nextQuestion() {
+      if (state.current === questions.length - 1) {
+        finishTest();
+        return;
+      }
+      state.current += 1;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (state.current > 0) {
+        state.current -= 1;
+        renderQuestion();
+      }
+    }
+
+    async function finishTest() {
+      stopTimer();
+      state.lastResult = calculateResult();
+      await saveResult();
+      renderPayment();
+      route("payment");
+    }
+
+    async function saveResult() {
+      if (state.resultId) return state.resultId;
+      const response = await fetch("/api/results", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers: state.answers,
+          result: state.lastResult
+        })
+      });
+      if (!response.ok) {
+        alert("結果の保存に失敗しました。サーバー設定を確認してください。");
+        throw new Error("Failed to save result.");
+      }
+      const data = await response.json();
+      state.resultId = data.resultId;
+      return state.resultId;
+    }
+
+    function calculateResult() {
+      const raw = { sequence:0, logic:0, verbal:0, spatial:0 };
+      let correct = 0;
+      questions.forEach((q, index) => {
+        if (state.answers[index] === q.correct) {
+          correct += 1;
+          raw[q.cat] += 1;
+        }
+      });
+      const score = Math.max(35, Math.min(75, Math.round(42 + correct * 1.55 + Math.sqrt(correct + 1) * 1.8)));
+      const topCat = Object.entries(raw).sort((a, b) => b[1] - a[1])[0][0];
+      const types = {
+        sequence: ["規則発見型", "パターンを素早くつかみ、抽象化して考えるのが得意です。複雑な情報を式や構造に置き換える場面で力を発揮します。"],
+        logic: ["条件整理型", "前提を分けて、筋道立てて結論に向かうタイプです。議論、設計、問題分解と相性がよい傾向があります。"],
+        verbal: ["意味接続型", "言葉の関係やニュアンスを拾うのが得意です。説明、編集、企画、コミュニケーションで強みが出やすいです。"],
+        spatial: ["イメージ操作型", "頭の中で形や向きを動かして考えるタイプです。デザイン、図解、配置、ものづくりと相性があります。"]
+      };
+      return { correct, score, raw, topCat, type: types[topCat][0], comment: types[topCat][1] };
+    }
+
+    function renderResult() {
+      const result = state.lastResult || calculateResult();
+      const ratio = (result.score - 35) / 40;
+      $("scoreValue").textContent = result.score;
+      $("scoreDial").style.setProperty("--score-deg", `${Math.round(ratio * 360)}deg`);
+      $("typeBadge").textContent = result.type;
+      $("resultTitle").textContent = `${result.type}・${result.correct}/20問正解`;
+      $("resultComment").textContent = result.comment;
+      $("adviceText").textContent = `${result.type}は、得意な入り口から苦手カテゴリへ橋をかけると伸びやすいタイプです。詳細版ではカテゴリ別の学習法まで表示します。`;
+
+      const colors = { sequence:"#00a8c8", logic:"#1ca672", verbal:"#ff6f61", spatial:"#f3b63f" };
+      const labels = { sequence:"数列", logic:"論理", verbal:"言語", spatial:"空間" };
+      $("bars").innerHTML = Object.entries(result.raw).map(([key, value]) => `
+        <div class="bar">
+          <label><span>${labels[key]}</span><span>${value}/5</span></label>
+          <span><i style="--w:${value * 20}%;--c:${colors[key]}"></i></span>
+        </div>
+      `).join("");
+
+      const share = `IQ診断の結果は「${result.type}」、IQ診断スコア${result.score}でした。#IQ診断`;
+      $("shareText").textContent = share;
+      $("categoryReport").classList.toggle("locked", !state.unlocked);
+      $("adviceReport").classList.toggle("locked", !state.unlocked);
+      $("jobsReport").classList.toggle("locked", !state.unlocked);
+      $("answerReport").classList.toggle("locked", !state.unlocked);
+      $("payPanel").style.display = state.unlocked ? "none" : "block";
+    }
+
+    function renderPayment() {
+      document.querySelectorAll(".payment-method").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.method === state.selectedMethod);
+      });
+    }
+
+    async function beginCheckout() {
+      try {
+        $("payCompleteBtn").textContent = "決済ページを準備中...";
+        $("payCompleteBtn").disabled = true;
+        const resultId = await saveResult();
+        const response = await fetch("/api/create-checkout-session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resultId, method: state.selectedMethod })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Checkout failed.");
+        location.href = data.url;
+      } catch (error) {
+        alert(error.message || "決済ページを作成できませんでした。");
+        $("payCompleteBtn").textContent = "249円を支払って結果を見る";
+        $("payCompleteBtn").disabled = false;
+      }
+    }
+
+    async function loadPaidResultFromReturn() {
+      const params = new URLSearchParams(location.search);
+      if (params.get("checkout") !== "success") return false;
+      const resultId = params.get("resultId");
+      const sessionId = params.get("session_id");
+      if (!resultId || !sessionId) return false;
+
+      const response = await fetch(`/api/result?resultId=${encodeURIComponent(resultId)}&session_id=${encodeURIComponent(sessionId)}`);
+      const data = await response.json();
+      if (!response.ok || !data.paid) {
+        alert("支払い確認がまだ完了していません。少し時間をおいて再読み込みしてください。");
+        return true;
+      }
+
+      state.resultId = resultId;
+      state.lastResult = data.result;
+      state.unlocked = true;
+      unlockReport();
+      history.replaceState({}, "", "/");
+      return true;
+    }
+
+    function unlockReport() {
+      state.unlocked = true;
+      $("jobsReport").innerHTML = "<h3>向いている仕事・役割</h3><p>企画、リサーチ、プロダクト設計、データ整理、教材作成など、考えを構造化して人に渡す役割と相性がよい傾向です。</p>";
+      $("answerReport").innerHTML = "<h3>全20問の解説</h3><p>本番版では各問題の正解、解法、別解、つまずきポイントを一覧化します。MVPでは決済解放後の表示枠として用意しています。</p>";
+      renderResult();
+      route("result");
+    }
+
+    function copyShare() {
+      const text = $("shareText").textContent;
+      navigator.clipboard?.writeText(text);
+      $("shareBtn").textContent = "コピーしました";
+      setTimeout(() => $("shareBtn").textContent = "結果文をコピー", 1400);
+    }
+
+    function initCanvas() {
+      const canvas = $("heroCanvas");
+      const ctx = canvas.getContext("2d");
+      const points = Array.from({ length: 42 }, () => ({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .0012, vy: (Math.random() - .5) * .0012 }));
+      function resize() {
+        canvas.width = Math.floor(canvas.clientWidth * devicePixelRatio);
+        canvas.height = Math.floor(canvas.clientHeight * devicePixelRatio);
+      }
+      function draw() {
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0,0,w,h);
+        ctx.fillStyle = "#eef7fb";
+        ctx.fillRect(0,0,w,h);
+        points.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > 1) p.vx *= -1;
+          if (p.y < 0 || p.y > 1) p.vy *= -1;
+        });
+        for (let i = 0; i < points.length; i++) {
+          for (let j = i + 1; j < points.length; j++) {
+            const a = points[i], b = points[j];
+            const dx = (a.x - b.x) * w, dy = (a.y - b.y) * h;
+            const d = Math.sqrt(dx*dx + dy*dy);
+            if (d < 180 * devicePixelRatio) {
+              ctx.strokeStyle = `rgba(0, 132, 164, ${1 - d / (180 * devicePixelRatio)})`;
+              ctx.lineWidth = devicePixelRatio;
+              ctx.beginPath();
+              ctx.moveTo(a.x*w, a.y*h);
+              ctx.lineTo(b.x*w, b.y*h);
+              ctx.stroke();
+            }
+          }
+        }
+        points.forEach((p, index) => {
+          ctx.fillStyle = index % 3 === 0 ? "#ff6f61" : index % 3 === 1 ? "#00a8c8" : "#1ca672";
+          ctx.beginPath();
+          ctx.arc(p.x*w, p.y*h, 3.2 * devicePixelRatio, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      resize();
+      addEventListener("resize", resize);
+      draw();
+    }
+
+    navButtons.forEach(btn => btn.addEventListener("click", () => {
+      if (btn.dataset.route === "test") {
+        startTest();
+        return;
+      }
+      route(btn.dataset.route);
+    }));
+    $("startBtn").addEventListener("click", startTest);
+    $("nextBtn").addEventListener("click", nextQuestion);
+    $("prevBtn").addEventListener("click", prevQuestion);
+    $("retryBtn").addEventListener("click", startTest);
+    $("unlockBtn").addEventListener("click", unlockReport);
+    $("payCompleteBtn").addEventListener("click", beginCheckout);
+    $("backToTestBtn").addEventListener("click", () => {
+      state.current = questions.length - 1;
+      route("test");
+      renderQuestion();
+      startTimer();
+    });
+    document.querySelectorAll(".payment-method").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.selectedMethod = btn.dataset.method;
+        renderPayment();
+      });
+    });
+    $("shareBtn").addEventListener("click", copyShare);
+    $("stripeInfoBtn").addEventListener("click", () => alert("Stripe Checkoutに遷移し、決済完了後にこの詳細レポートを解放します。"));
+    initCanvas();
+    renderTimer();
+    loadPaidResultFromReturn();
+  </script>
+</body>
+</html>

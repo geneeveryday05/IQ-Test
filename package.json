@@ -1,0 +1,16 @@
+{
+  "name": "iq-diagnosis-checkout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "echo \"Static site ready\""
+  },
+  "dependencies": {
+    "@netlify/blobs": "^9.1.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "stripe": "^17.5.0"
+  }
+}
