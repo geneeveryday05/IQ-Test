@@ -108,13 +108,13 @@ app.post("/api/create-checkout-session", async (req, res) => {
       return;
     }
 
-    const { resultId } = req.body;
+    const { resultId, method = "card" } = req.body;
     if (!resultId) {
       res.status(400).json({ error: "Result ID is required." });
       return;
     }
 
-    const session = await stripe.checkout.sessions.create({
+    const checkoutParams = {
       mode: "payment",
       line_items: [
         {
@@ -124,8 +124,16 @@ app.post("/api/create-checkout-session", async (req, res) => {
       ],
       success_url: `${baseUrl}/?checkout=success&resultId=${encodeURIComponent(resultId)}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/?checkout=cancel&resultId=${encodeURIComponent(resultId)}`,
-      metadata: { resultId }
-    });
+      metadata: { resultId, requestedMethod: method }
+    };
+
+    if (method === "paypay") {
+      checkoutParams.payment_method_types = ["paypay"];
+    } else {
+      checkoutParams.automatic_payment_methods = { enabled: true };
+    }
+
+    const session = await stripe.checkout.sessions.create(checkoutParams);
 
     res.json({ url: session.url });
   } catch (error) {

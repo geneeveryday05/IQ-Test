@@ -15,19 +15,27 @@ export async function handler(event) {
       return json(500, { error: "Stripe is not configured." });
     }
 
-    const { resultId } = JSON.parse(event.body || "{}");
+    const { resultId, method = "card" } = JSON.parse(event.body || "{}");
     if (!resultId) {
       return json(400, { error: "Result ID is required." });
     }
 
     const baseUrl = getBaseUrl(event);
-    const session = await stripe.checkout.sessions.create({
+    const checkoutParams = {
       mode: "payment",
       line_items: [{ price: process.env.STRIPE_PRICE_ID, quantity: 1 }],
       success_url: `${baseUrl}/?checkout=success&resultId=${encodeURIComponent(resultId)}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/?checkout=cancel&resultId=${encodeURIComponent(resultId)}`,
-      metadata: { resultId }
-    });
+      metadata: { resultId, requestedMethod: method }
+    };
+
+    if (method === "paypay") {
+      checkoutParams.payment_method_types = ["paypay"];
+    } else {
+      checkoutParams.automatic_payment_methods = { enabled: true };
+    }
+
+    const session = await stripe.checkout.sessions.create(checkoutParams);
 
     return json(200, { url: session.url });
   } catch (error) {
