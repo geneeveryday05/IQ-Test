@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { json, setRecord } from "./_shared.js";
+import { json } from "./_shared.js";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
@@ -18,14 +18,6 @@ export async function handler(event) {
     }
 
     const resultId = crypto.randomUUID();
-    await setRecord(resultId, {
-      id: resultId,
-      answers,
-      result,
-      paid: false,
-      createdAt: new Date().toISOString()
-    });
-
     console.log("result saved", { resultId });
     return json(200, { resultId });
   } catch (error) {

@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { getBaseUrl, getRecord, json } from "./_shared.js";
+import { getBaseUrl, json } from "./_shared.js";
 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
@@ -16,9 +16,8 @@ export async function handler(event) {
     }
 
     const { resultId } = JSON.parse(event.body || "{}");
-    const record = resultId ? await getRecord(resultId) : null;
-    if (!record) {
-      return json(404, { error: "Result not found." });
+    if (!resultId) {
+      return json(400, { error: "Result ID is required." });
     }
 
     const baseUrl = getBaseUrl(event);

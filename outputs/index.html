@@ -1038,6 +1038,11 @@
       }
       const data = await response.json();
       state.resultId = data.resultId;
+      localStorage.setItem(`iq-result:${state.resultId}`, JSON.stringify({
+        result: state.lastResult,
+        answers: state.answers,
+        savedAt: new Date().toISOString()
+      }));
       return state.resultId;
     }
 
@@ -1129,8 +1134,14 @@
         return true;
       }
 
+      const saved = localStorage.getItem(`iq-result:${resultId}`);
+      if (!saved) {
+        alert("このブラウザに診断結果が残っていません。同じ端末・同じブラウザで支払い完了ページを開いてください。");
+        return true;
+      }
+      const savedResult = JSON.parse(saved);
       state.resultId = resultId;
-      state.lastResult = data.result;
+      state.lastResult = savedResult.result;
       state.unlocked = true;
       unlockReport();
       history.replaceState({}, "", "/");

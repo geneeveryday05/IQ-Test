@@ -109,9 +109,8 @@ app.post("/api/create-checkout-session", async (req, res) => {
     }
 
     const { resultId } = req.body;
-    const results = await readResults();
-    if (!resultId || !results[resultId]) {
-      res.status(404).json({ error: "Result not found." });
+    if (!resultId) {
+      res.status(400).json({ error: "Result ID is required." });
       return;
     }
 
@@ -140,24 +139,20 @@ app.post("/api/create-checkout-session", async (req, res) => {
 app.get("/api/result", async (req, res) => {
   try {
     const resultId = String(req.query.resultId || "");
-    const results = await readResults();
-    const record = results[resultId];
-    if (!record) {
-      res.status(404).json({ error: "Result not found." });
+    if (!resultId) {
+      res.status(400).json({ error: "Result ID is required." });
       return;
     }
 
-    if (!record.paid && stripe && req.query.session_id) {
+    if (stripe && req.query.session_id) {
       const session = await stripe.checkout.sessions.retrieve(String(req.query.session_id));
       if (session.payment_status === "paid" && session.metadata?.resultId === resultId) {
-        record.paid = true;
-        record.stripeSessionId = session.id;
-        record.paidAt = new Date().toISOString();
-        await writeResults(results);
+        res.json({ paid: true });
+        return;
       }
     }
 
-    res.json(publicResult(record));
+    res.json({ paid: false });
   } catch (error) {
     console.error("Result verification error:", error);
     res.status(500).json({

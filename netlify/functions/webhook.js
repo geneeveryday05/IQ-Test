@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { getRecord, json, setRecord } from "./_shared.js";
+import { json } from "./_shared.js";
 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
@@ -26,15 +26,10 @@ export async function handler(event) {
     );
 
     if (stripeEvent.type === "checkout.session.completed") {
-      const session = stripeEvent.data.object;
-      const resultId = session.metadata?.resultId;
-      const record = resultId ? await getRecord(resultId) : null;
-      if (record) {
-        record.paid = true;
-        record.stripeSessionId = session.id;
-        record.paidAt = new Date().toISOString();
-        await setRecord(resultId, record);
-      }
+      console.log("checkout completed", {
+        sessionId: stripeEvent.data.object.id,
+        resultId: stripeEvent.data.object.metadata?.resultId
+      });
     }
 
     return json(200, { received: true });
