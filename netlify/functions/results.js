@@ -9,6 +9,10 @@ export async function handler(event) {
   try {
     const payload = JSON.parse(event.body || "{}");
     const { answers, result } = payload;
+    console.log("results function called", {
+      answers: Array.isArray(answers) ? answers.length : null,
+      hasResult: Boolean(result)
+    });
     if (!Array.isArray(answers) || !result) {
       return json(400, { error: "Invalid result payload." });
     }
@@ -22,6 +26,7 @@ export async function handler(event) {
       createdAt: new Date().toISOString()
     });
 
+    console.log("result saved", { resultId });
     return json(200, { resultId });
   } catch (error) {
     console.error("Save result error:", error);

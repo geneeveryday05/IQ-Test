@@ -1028,8 +1028,13 @@
         })
       });
       if (!response.ok) {
-        alert("結果の保存に失敗しました。サーバー設定を確認してください。");
-        throw new Error("Failed to save result.");
+        let message = "サーバー設定を確認してください。";
+        try {
+          const data = await response.json();
+          message = data.error || message;
+        } catch {}
+        alert(`結果の保存に失敗しました。\n${message}`);
+        throw new Error(message);
       }
       const data = await response.json();
       state.resultId = data.resultId;
